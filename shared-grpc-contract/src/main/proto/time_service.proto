@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "com.example.demosystem.grpc.time";
+option java_outer_classname = "TimeServiceProto";
+
+package demo.time;
+
+service TimeService {
+  rpc GetCurrentTime (TimeRequest) returns (TimeReply);
+}
+
+message TimeRequest {
+}
+
+message TimeReply {
+  string current_time = 1;
+  string zone_id = 2;
+}

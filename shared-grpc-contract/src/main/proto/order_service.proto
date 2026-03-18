@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "com.example.demosystem.grpc.order";
+option java_outer_classname = "OrderServiceProto";
+
+package demo.order;
+
+service OrderService {
+  rpc ListOrders (ListOrdersRequest) returns (ListOrdersReply);
+  rpc CreateOrder (CreateOrderRequest) returns (OrderReply);
+  rpc DeleteOrder (DeleteOrderRequest) returns (DeleteOrderReply);
+}
+
+message ListOrdersRequest {
+}
+
+message ListOrdersReply {
+  repeated OrderReply orders = 1;
+}
+
+message CreateOrderRequest {
+  string customer_name = 1;
+  string product_name = 2;
+  int32 quantity = 3;
+}
+
+message DeleteOrderRequest {
+  int64 id = 1;
+}
+
+message DeleteOrderReply {
+  int64 id = 1;
+}
+
+message OrderReply {
+  int64 id = 1;
+  string customer_name = 2;
+  string product_name = 3;
+  int32 quantity = 4;
+  string created_at = 5;
+}

@@ -1,0 +1,12 @@
+.idea/
+.DS_Store
+target/
+.quarkus/
+*.log
+*.iml
+.classpath
+.project
+.settings/
+dependency-reduced-pom.xml
+.mvn/wrapper/maven-wrapper.jar
+docker-data/

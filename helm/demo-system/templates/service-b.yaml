@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "demo-system.serviceBServiceName" . }}
+spec:
+  replicas: {{ .Values.serviceB.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ include "demo-system.serviceBServiceName" . }}
+  template:
+    metadata:
+      labels:
+        app: {{ include "demo-system.serviceBServiceName" . }}
+    spec:
+      containers:
+        - name: service-b
+          image: "{{ .Values.serviceB.image.repository }}:{{ .Values.serviceB.image.tag }}"
+          imagePullPolicy: {{ .Values.serviceB.image.pullPolicy }}
+          ports:
+            - containerPort: 8082
+            - containerPort: 9002
+          env:
+            - name: QUARKUS_DATASOURCE_JDBC_URL
+              value: "jdbc:postgresql://{{ default (include "demo-system.postgresServiceName" .) .Values.serviceB.db.host }}:{{ .Values.serviceB.db.port }}/{{ .Values.serviceB.db.name }}"
+            - name: QUARKUS_DATASOURCE_USERNAME
+              value: {{ .Values.serviceB.db.username | quote }}
+            - name: QUARKUS_DATASOURCE_PASSWORD
+              value: {{ .Values.serviceB.db.password | quote }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "demo-system.serviceBServiceName" . }}
+spec:
+  type: {{ .Values.serviceB.service.type }}
+  selector:
+    app: {{ include "demo-system.serviceBServiceName" . }}
+  ports:
+    - name: http
+      port: {{ .Values.serviceB.service.httpPort }}
+      targetPort: 8082
+    - name: grpc
+      port: {{ .Values.serviceB.service.grpcPort }}
+      targetPort: 9002

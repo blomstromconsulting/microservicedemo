@@ -1,0 +1,55 @@
+nameOverride: ""
+fullnameOverride: ""
+
+controller:
+  replicaCount: 1
+  image:
+    repository: mikaelblomstrom/controller-app
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 8080
+  grpc:
+    serviceAHost: ""
+    serviceAPort: 9001
+    serviceBHost: ""
+    serviceBPort: 9002
+
+serviceA:
+  replicaCount: 1
+  image:
+    repository: mikaelblomstrom/service-a-app
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    httpPort: 8081
+    grpcPort: 9001
+
+serviceB:
+  replicaCount: 1
+  image:
+    repository: mikaelblomstrom/service-b-app
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    httpPort: 8082
+    grpcPort: 9002
+  db:
+    host: ""
+    port: 5432
+    name: ordersdb
+    username: demo
+    password: demo
+
+postgres:
+  image:
+    repository: postgres
+    tag: "16-alpine"
+    pullPolicy: IfNotPresent
+  service:
+    port: 5432
+  storage:
+    size: 1Gi

@@ -1,0 +1,11 @@
+controller:
+  image:
+    pullPolicy: Never
+
+serviceA:
+  image:
+    pullPolicy: Never
+
+serviceB:
+  image:
+    pullPolicy: Never

@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "demo-system.controllerServiceName" . }}
+spec:
+  replicas: {{ .Values.controller.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ include "demo-system.controllerServiceName" . }}
+  template:
+    metadata:
+      labels:
+        app: {{ include "demo-system.controllerServiceName" . }}
+    spec:
+      containers:
+        - name: controller
+          image: "{{ .Values.controller.image.repository }}:{{ .Values.controller.image.tag }}"
+          imagePullPolicy: {{ .Values.controller.image.pullPolicy }}
+          ports:
+            - containerPort: 8080
+          env:
+            - name: CLIENTS_SERVICE_A_HOST
+              value: {{ default (include "demo-system.serviceAServiceName" .) .Values.controller.grpc.serviceAHost | quote }}
+            - name: CLIENTS_SERVICE_A_GRPC_PORT
+              value: {{ .Values.controller.grpc.serviceAPort | quote }}
+            - name: CLIENTS_SERVICE_B_HOST
+              value: {{ default (include "demo-system.serviceBServiceName" .) .Values.controller.grpc.serviceBHost | quote }}
+            - name: CLIENTS_SERVICE_B_GRPC_PORT
+              value: {{ .Values.controller.grpc.serviceBPort | quote }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "demo-system.controllerServiceName" . }}
+spec:
+  type: {{ .Values.controller.service.type }}
+  selector:
+    app: {{ include "demo-system.controllerServiceName" . }}
+  ports:
+    - name: http
+      port: {{ .Values.controller.service.port }}
+      targetPort: 8080

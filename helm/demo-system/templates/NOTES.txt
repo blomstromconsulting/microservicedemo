@@ -1,0 +1,58 @@
+Thank you for installing `{{ .Chart.Name }}`.
+
+Release: `{{ .Release.Name }}`
+Namespace: `{{ .Release.Namespace }}`
+Controller service: `{{ include "demo-system.controllerServiceName" . }}`
+
+{{- if eq .Values.controller.service.type "ClusterIP" }}
+The controller is exposed as a `ClusterIP` service.
+
+Open a local tunnel to the controller:
+
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "demo-system.controllerServiceName" . }} 8080:{{ .Values.controller.service.port }}
+
+In a second terminal:
+
+  export CONTROLLER_URL=http://127.0.0.1:8080
+{{- else if eq .Values.controller.service.type "NodePort" }}
+The controller is exposed as a `NodePort` service.
+
+Resolve the node port:
+
+  export CONTROLLER_PORT=$(kubectl get svc -n {{ .Release.Namespace }} {{ include "demo-system.controllerServiceName" . }} -o jsonpath='{.spec.ports[?(@.name=="http")].nodePort}')
+  export CONTROLLER_URL=http://127.0.0.1:${CONTROLLER_PORT}
+{{- else if eq .Values.controller.service.type "LoadBalancer" }}
+The controller is exposed as a `LoadBalancer` service.
+
+Wait for an external address, then export the URL:
+
+  export CONTROLLER_HOST=$(kubectl get svc -n {{ .Release.Namespace }} {{ include "demo-system.controllerServiceName" . }} -o jsonpath='{.status.loadBalancer.ingress[0].hostname}')
+  if [ -z "$CONTROLLER_HOST" ]; then export CONTROLLER_HOST=$(kubectl get svc -n {{ .Release.Namespace }} {{ include "demo-system.controllerServiceName" . }} -o jsonpath='{.status.loadBalancer.ingress[0].ip}'); fi
+  export CONTROLLER_URL=http://${CONTROLLER_HOST}:{{ .Values.controller.service.port }}
+{{- else }}
+The controller service type is `{{ .Values.controller.service.type }}`.
+
+Inspect the service and set `CONTROLLER_URL` accordingly:
+
+  kubectl get svc -n {{ .Release.Namespace }} {{ include "demo-system.controllerServiceName" . }} -o wide
+{{- end }}
+
+API examples:
+
+Get current time:
+
+  curl "${CONTROLLER_URL}/api/time"
+
+List orders:
+
+  curl "${CONTROLLER_URL}/api/orders"
+
+Create an order:
+
+  curl -X POST "${CONTROLLER_URL}/api/orders" \
+    -H "Content-Type: application/json" \
+    -d '{"customerName":"Alice","productName":"Keyboard","quantity":2}'
+
+Delete an order:
+
+  curl -X DELETE "${CONTROLLER_URL}/api/orders/1"
