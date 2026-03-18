@@ -2,8 +2,6 @@ package com.example.demosystem.serviceb.service;
 
 import com.example.demosystem.serviceb.persistence.OrderRepository;
 import jakarta.enterprise.context.ApplicationScoped;
-
-import java.sql.SQLException;
 import java.util.List;
 
 @ApplicationScoped
@@ -22,8 +20,8 @@ public class OrderApplicationService {
     public List<Order> listOrders() {
         databaseBootstrapManager.ensureReady();
         try {
-            return orderRepository.listAll();
-        } catch (SQLException exception) {
+            return orderRepository.listOrders();
+        } catch (RuntimeException exception) {
             databaseBootstrapManager.markUnavailable();
             throw new BackendUnavailableException(TEMPORARY_OUTAGE_MESSAGE, exception);
         }
@@ -34,7 +32,7 @@ public class OrderApplicationService {
         databaseBootstrapManager.ensureReady();
         try {
             return orderRepository.create(command);
-        } catch (SQLException exception) {
+        } catch (RuntimeException exception) {
             databaseBootstrapManager.markUnavailable();
             throw new BackendUnavailableException(TEMPORARY_OUTAGE_MESSAGE, exception);
         }
@@ -43,11 +41,11 @@ public class OrderApplicationService {
     public void deleteOrder(long id) {
         databaseBootstrapManager.ensureReady();
         try {
-            boolean deleted = orderRepository.deleteById(id);
+            boolean deleted = orderRepository.deleteOrderById(id);
             if (!deleted) {
                 throw new OrderNotFoundException(id);
             }
-        } catch (SQLException exception) {
+        } catch (RuntimeException exception) {
             databaseBootstrapManager.markUnavailable();
             throw new BackendUnavailableException(TEMPORARY_OUTAGE_MESSAGE, exception);
         }

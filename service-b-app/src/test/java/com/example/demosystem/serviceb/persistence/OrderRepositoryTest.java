@@ -36,18 +36,18 @@ class OrderRepositoryTest {
     }
 
     @Test
-    void shouldLoadSeedDataFromFlyway() throws Exception {
-        var orders = orderRepository.listAll();
+    void shouldLoadSeedDataFromFlyway() {
+        var orders = orderRepository.listOrders();
 
         assertFalse(orders.isEmpty());
         assertEquals("Alice", orders.getFirst().customerName());
     }
 
     @Test
-    void shouldCreateAndDeleteOrder() throws Exception {
+    void shouldCreateAndDeleteOrder() {
         var order = orderRepository.create(new CreateOrderCommand("Charlie", "Mouse", 3));
 
         assertTrue(order.id() > 0);
-        assertTrue(orderRepository.deleteById(order.id()));
+        assertTrue(orderRepository.deleteOrderById(order.id()));
     }
 }

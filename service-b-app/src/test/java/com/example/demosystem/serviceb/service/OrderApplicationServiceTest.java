@@ -6,9 +6,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.sql.SQLException;
-
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
@@ -34,7 +31,7 @@ class OrderApplicationServiceTest {
     @Test
     void shouldTranslateSqlFailureToBackendUnavailable() throws Exception {
         doNothing().when(databaseBootstrapManager).ensureReady();
-        doThrow(new SQLException("boom")).when(orderRepository).listAll();
+        doThrow(new RuntimeException("boom")).when(orderRepository).listOrders();
 
         assertThrows(BackendUnavailableException.class, () -> orderApplicationService.listOrders());
     }
